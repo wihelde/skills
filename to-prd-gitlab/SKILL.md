@@ -1,23 +1,19 @@
 ---
-name: write-a-prd-gitlab
-description: Create a PRD through user interview, codebase exploration, and module design, then submit it as a GitLab work item in the current project using the glab CLI. Use when user wants to write a PRD, create a product requirements document, or plan a new feature in GitLab.
+name: to-prd-gitlab
+description: Turn the current conversation context into a PRD and submit it as a GitLab work item in the current project using the glab CLI. Use when user wants to create a PRD from the current context.
 ---
 
-This skill will be invoked when the user wants to create a PRD and file it in GitLab. You may skip steps if you don't consider them necessary.
+This skill takes the current conversation context and codebase understanding, produces a PRD and file it in GitLab. Do NOT interview the user — just synthesize what you already know.
 
-1. Ask the user for a long, detailed description of the problem they want to solve and any potential ideas for solutions.
+## Process
 
-2. Explore the repo to verify their assertions and understand the current state of the codebase.
+1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the PRD, and respect any ADRs in the area you're touching.
 
-3. Interview the user relentlessly about every aspect of this plan until you reach a shared understanding. Walk down each branch of the design tree, resolving dependencies between decisions one-by-one.
+2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can.
 
-4. Sketch out the major modules you will need to build or modify to complete the implementation. Actively look for opportunities to extract deep modules that can be tested in isolation.
+Check with the user that these seams match their expectations.
 
-A deep module (as opposed to a shallow module) is one which encapsulates a lot of functionality in a simple, testable interface which rarely changes.
-
-Check with the user that these modules match their expectations. Check with the user which modules they want tests written for.
-
-5. Once you have a complete understanding of the problem and solution, use the template below to write the PRD. The PRD should be submitted as a GitLab work item in the current project using `glab`.
+3. Write the PRD using the template below, then submitt the PRD as a GitLab work item in the current project using `glab`.
 
 Before creating the work item, verify `glab` is authenticated and pointed at the intended GitLab project:
 

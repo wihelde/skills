@@ -1,13 +1,13 @@
 ---
 name: to-issues-todoist
-description: Break a plan, spec, or PRD into independently-grabbable issues todoist-issues using tracer-bullet vertical slices. Use when user wants to convert a plan into issues, create implementation tickets, or break down work into issues.
+description: Break a plan, spec, or PRD into independently-grabbable todoist-issues using tracer-bullet vertical slices. Use when user wants to convert a plan into issues, create implementation tickets, or break down work into issues.
 ---
 
 # To Issues
 
 Break a plan into independently-grabbable Todoist-issues using vertical slices (tracer bullets).
 
-To work with Todoist you should use the `Todoist API` skill.
+To work with Todoist you should use the `/todoist-api` skill.
 
 ## Process
 

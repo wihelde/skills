@@ -1,5 +1,5 @@
 ---
-name: to-prd
+name: to-prd-file
 description: Turn the current conversation context into a PRD and save it as markdown-file in the docs-folder of the project. Use when user wants to create a PRD from the current context.
 ---
 
