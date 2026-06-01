@@ -1,27 +1,27 @@
 ---
-name: prd-to-issues
-description: Break a PRD into independently-grabbable Todoist issues using tracer-bullet vertical slices. Use when user wants to convert a PRD to issues, create implementation tickets, or break down a PRD into work items.
+name: to-issues
+description: Break a plan, spec, or PRD into independently-grabbable issues todoist-issues using tracer-bullet vertical slices. Use when user wants to convert a plan into issues, create implementation tickets, or break down work into issues.
 ---
 
-# PRD to Issues
+# To Issues
 
-Break a PRD into independently-grabbable Todoist issues using vertical slices (tracer bullets).
+Break a plan into independently-grabbable Todoist-issues using vertical slices (tracer bullets).
+
+To work with Todoist you should use the `Todoist API` skill.
 
 ## Process
 
-### 1. Locate the PRD
+### 1. Gather context
 
-The PRD should be in the docs-folder as markdown-file.
-
-If the PRD is not already in your context window or there are multiple ones, ask the user for the speicific PRD.
+Work from whatever is already in the conversation context. If the user passes an issue reference (issue number, URL, or path) as an argument, fetch it from the issue tracker and read its full body and comments.
 
 ### 2. Explore the codebase (optional)
 
-If you have not already explored the codebase, do so to understand the current state of the code.
+If you have not already explored the codebase, do so to understand the current state of the code. Issue titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching.
 
 ### 3. Draft vertical slices
 
-Break the PRD into **tracer bullet** issues. Each issue is a thin vertical slice that cuts through ALL integration layers end-to-end, NOT a horizontal slice of one layer.
+Break the plan into **tracer bullet** issues. Each issue is a thin vertical slice that cuts through ALL integration layers end-to-end, NOT a horizontal slice of one layer.
 
 Slices may be 'HITL' or 'AFK'. HITL slices require human interaction, such as an architectural decision or a design review. AFK slices can be implemented and merged without human interaction. Prefer AFK over HITL where possible.
 
@@ -38,7 +38,7 @@ Present the proposed breakdown as a numbered list. For each slice, show:
 - **Title**: short descriptive name
 - **Type**: HITL / AFK
 - **Blocked by**: which other slices (if any) must complete first
-- **User stories covered**: which user stories from the PRD this addresses
+- **User stories covered**: which user stories this addresses (if the source material has them)
 
 Ask the user:
 
@@ -61,6 +61,8 @@ Do not use `td add` if you need structured task details.
 Use `td task add --content ... --description ... --project ... --labels ...`.
 
 Every created task must include a non-empty description based on the template below.
+
+Publish issues in dependency order (blockers at the top) so you can reference real issue identifiers in the task description.
 
 <todoist-task-template>
 Parent PRD:
