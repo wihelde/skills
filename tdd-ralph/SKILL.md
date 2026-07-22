@@ -1,44 +1,52 @@
 ---
 name: tdd-ralph
-description: Test-driven development with red-green-refactor loop. Use when user wants to build features or fix bugs using TDD, mentions "red-green-refactor", wants integration tests, or asks for test-first development.
+description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
 ---
 
 # Test-Driven Development
 
-## Philosophy
+TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle — consult them before and during the loop, not after.
 
-**Core principle**: Tests should verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't.
+When exploring the codebase, read `CONTEXT.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
 
-**Good tests** are integration-style: they exercise real code paths through public APIs. They describe _what_ the system does, not _how_ it does it. A good test reads like a specification - "user can checkout with valid cart" tells you exactly what capability exists. These tests survive refactors because they don't care about internal structure.
+## What a good test is
 
-**Bad tests** are coupled to implementation. They mock internal collaborators, test private methods, or verify through external means (like querying a database directly instead of using the interface). The warning sign: your test breaks when you refactor, but behavior hasn't changed. If you rename an internal function and tests fail, those tests were testing implementation, not behavior.
+Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn’t. A good test reads like a specification — “user can checkout with valid cart” tells you exactly what capability exists — and survives refactors because it doesn’t care about internal structure.
 
 See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
 
-## Anti-Pattern: Horizontal Slices
+## Seams — where tests go
 
-**DO NOT write all tests first, then all implementation.** This is "horizontal slicing" - treating RED as "write all tests" and GREEN as "write all code."
+A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-This produces **crap tests**:
+Before writing any test, identify and record the seam under test. No test is written at an unnamed seam.
 
-- Tests written in bulk test _imagined_ behavior, not _actual_ behavior
-- You end up testing the _shape_ of things (data structures, function signatures) rather than user-facing behavior
-- Tests become insensitive to real changes - they pass when behavior breaks, fail when behavior is fine
-- You outrun your headlights, committing to test structure before understanding the implementation
+Prefer the highest stable public boundary that can verify the behavior end to end:
 
-**Correct approach**: Vertical slices via tracer bullets. One test → one implementation → repeat. Each test responds to what you learned from the previous cycle. Because you just wrote the code, you know exactly what behavior matters and how to verify it.
+* HTTP endpoint
+* CLI command
+* public module API
+* service method exposed to other modules
+* event handler input and observable output
+* UI interaction and visible result
 
-```
-WRONG (horizontal):
-  RED:   test1, test2, test3, test4, test5
-  GREEN: impl1, impl2, impl3, impl4, impl5
+If multiple seams are plausible, choose the seam that is most public, behavior focused, and least coupled to implementation details. Record the choice briefly before writing the test.
 
-RIGHT (vertical):
-  RED→GREEN: test1→impl1
-  RED→GREEN: test2→impl2
-  RED→GREEN: test3→impl3
-  ...
-```
+If no public seam can be identified, stop and report the ambiguity instead of testing internals.
+
+Ask internally: “What’s the public interface, and which seam verifies this behavior without reaching inside?”
+
+## Anti-patterns
+
+- **Implementation-coupled** — mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
+- **Tautological** — the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth — a known-good literal, a worked example, the spec.
+- **Horizontal slicing** — writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead — one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
+
+## Rules of the loop
+
+- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+- **One slice at a time.** One seam, one test, one minimal implementation per cycle.
+- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle. Get the intended behavior green first, then review the completed diff.
 
 ## Workflow
 
@@ -46,22 +54,27 @@ RIGHT (vertical):
 
 Before writing any code:
 
+- [ ] Read `CONTEXT.md if it exists
+- [ ] Respect ADRs in the area being touched
 - [ ] Define what interface changes are needed
-- [ ] Define which behaviors to test (prioritize)
+- [ ] Identify the seam or seams under test
+- [ ] Define which behaviors to test and prioritize them
 - [ ] Identify opportunities for [deep modules](deep-modules.md) (small interface, deep implementation)
 - [ ] Design interfaces for [testability](interface-design.md)
 - [ ] List the behaviors to test (not implementation steps)
 
+Planning must stay lightweight. Do not turn it into a full upfront test plan. The goal is to name the public boundary, choose the first behavior, and start the first red test.
+
 ### 2. Tracer Bullet
 
-Write ONE test that confirms ONE thing about the system:
+Write ONE test that confirms ONE behavior through ONE identified seam:
 
 ```
 RED:   Write test for first behavior → test fails
 GREEN: Write minimal code to pass → test passes
 ```
 
-This is your tracer bullet - proves the path works end-to-end.
+This is your tracer bullet. It proves the path works end to end through the public interface.
 
 ### 3. Incremental Loop
 
@@ -74,29 +87,56 @@ GREEN: Minimal code to pass → passes
 
 Rules:
 
+- One identified seam at a time
 - One test at a time
-- Only enough code to pass current test
-- Don't anticipate future tests
+- One behavior per test
+- Only enough code to pass the current test
+- Don’t anticipate future tests
+- Don’t add speculative features
 - Keep tests focused on observable behavior
+- Let each completed cycle inform the next test
 
-### 4. Refactor
+### 4. Review Handoff
 
-After all tests pass, look for [refactor candidates](refactoring.md):
+After all intended behaviors are green, stop the TDD loop.
 
-- [ ] Extract duplication
-- [ ] Deepen modules (move complexity behind simple interfaces)
-- [ ] Apply SOLID principles where natural
-- [ ] Consider what new code reveals about existing code
-- [ ] Run tests after each refactor step
+Refactoring is not part of the red → green implementation cycle. It belongs to the review stage.
 
-**Never refactor while RED.** Get to GREEN first.
+Hand off the completed diff to the `code-review` skill. The review checks the change along two separate axes:
+
+- Standards: whether the diff follows the repo’s documented coding standards and smell baseline
+- Spec: whether the diff faithfully implements the originating issue, or spec
+
+Do not run code review inside each red → green cycle. Run it after the intended vertical slices are green.
+
+If the review finds issues, handle them as follow-up work:
+
+- For behavior or spec issues, return to the TDD loop with a new failing test at an identified seam
+- For standards or refactor issues, make the smallest safe cleanup supported by the existing green tests
+- If a standards issue reveals missing behavior coverage, add a behavior test before changing production code
+- **Never refactor while red**
+
+The TDD loop produces the green change. The `code-review` skill decides whether that green change is clean, compliant, and faithful to the spec.
 
 ## Checklist Per Cycle
 
 ```
+[ ] Seam is identified and recorded
 [ ] Test describes behavior, not implementation
 [ ] Test uses public interface only
+[ ] Expected value has an independent source of truth
 [ ] Test would survive internal refactor
+[ ] Test fails before implementation
 [ ] Code is minimal for this test
 [ ] No speculative features added
+```
+
+## Checklist After Green
+
+```
+[ ] All intended behavior tests pass
+[ ] No speculative behavior was added
+[ ] The completed diff is ready for review
+[ ] The `code-review` skill is used for standards and spec review
+[ ] Any review finding becomes explicit follow-up work
 ```
