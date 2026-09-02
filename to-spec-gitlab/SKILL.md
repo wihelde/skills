@@ -1,10 +1,10 @@
 ---
 name: to-spec-gitlab
-description: Turn the current conversation context into a spec and publish it as a GitLab work item in the current project using the glab CLI. No interview, just synthesis of what you've already discussed.
+description: Turn the current conversation into a spec and publish it as a GitLab work item in the current project using the glab CLI. No interview, just synthesis of what you've already discussed.
 disable-model-invocation: true
 ---
 
-This skill takes the current conversation context and codebase understanding, produces a spec and file it in GitLab (you may know this document as a PRD). Do NOT interview the user — just synthesize what you already know.
+This skill takes the current conversation context and codebase understanding, produces a spec and file it in GitLab (you may know this document as a PRD). Do NOT interview the user; just synthesize what you already know.
 
 ## Process
 
@@ -122,6 +122,8 @@ A list of implementation decisions that were made. This can include:
 - Specific interactions
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
+
+Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
 ## Testing Decisions
 

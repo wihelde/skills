@@ -1,12 +1,12 @@
 ---
 name: to-tickets-gitlab
-description: Break a plan, spec, or the current conversation into a set of independently-grabbable GitLab work items, each declaring its blocking edges, published to the configured tracker — edges as text in a local file, or native blocking links on a real tracker.
+description: Break a plan, spec, or the current conversation into a set of independently-grabbable GitLab work items, each declaring its blocking edges, published to the configured tracker (edges as text in a local file, or native blocking links on a real tracker).
 disable-model-invocation: true
 ---
 
 # To tickets
 
-Break a plan, spec, or conversation into a set of **tickets** — tracer-bullet vertical slices and the `tdd`-skill if available, each declaring the tickets that **block** it.
+Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices and the `tdd`-skill if available, each declaring the tickets that **block** it.
 
 ## Process
 
@@ -42,7 +42,7 @@ Look for opportunities to prefactor the code to make the implementation easier. 
 Break the plan into **tracer bullet** issues. Each issue is a thin vertical slice that cuts through ALL integration layers end-to-end, NOT a horizontal slice of one layer.
 
 <vertical-slice-rules>
-- Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests) — vertical, NOT a horizontal slice of one layer
+- Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
 - Each slice is sized to fit in a single fresh context window
 - Any prefactoring should be done first
@@ -50,9 +50,9 @@ Break the plan into **tracer bullet** issues. Each issue is a thin vertical slic
 
 Slices may be 'HITL' or 'AFK'. HITL slices require human interaction, such as an architectural decision or a design review. AFK slices can be implemented and merged without human interaction. Prefer AFK over HITL where possible.
 
-Give each ticket its **blocking edges** — the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
+Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
-**Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change — rename a column, retype a shared symbol — whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket — green is promised only there.
+**Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
 ### 4. Quiz the user
 
@@ -68,7 +68,7 @@ Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
 - Are the dependency relationships correct?
-- Are the blocking edges correct — does each ticket only depend on tickets that genuinely gate it?
+- Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any slices be merged or split further?
 - Are the correct slices marked as HITL and AFK?
 
@@ -76,7 +76,7 @@ Iterate until the user approves the breakdown.
 
 ### 5. Create the GitLab work items
 
-For each approved slice, create a GitLab work item in the current project using `glab` as child-issues of the spec work item. Use the `agent-task` label. Use the issue body template below.
+Publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking / sub-issue relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. Apply the `agent-task` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.
 
 Before creating work items, verify `glab` is authenticated and pointed at the intended GitLab project:
 
@@ -106,7 +106,7 @@ A reference to the parent issue (if the source was an existing issue, otherwise 
 
 ## What to build
 
-A concise description of this vertical slice. Describe the end-to-end behavior from the user's perspective - not layer-by-layer implementation list. Reference specific sections of the parent spec rather than duplicating content.
+The end-to-end behaviour this ticket makes work, from the user's perspective, not layer-by-layer implementation.
 
 ## Acceptance criteria
 
@@ -116,7 +116,7 @@ A concise description of this vertical slice. Describe the end-to-end behavior f
 
 ## Blocked by
 
-- Blocked by #<work-item-or-issue-number> (if any)
+- A reference, e.g Blocked by #<work-item-or-issue-number>, to each blocking ticket, or "None (can start immediately)".
 
 Or "None - can start immediately" if no blockers.
 
@@ -131,4 +131,4 @@ Reference by number from the parent spec:
 
 Do NOT close or otherwise modify the parent spec work item. Only add an `in-progress` label when you created all the tasks.
 
-In either form, avoid specific file paths or code snippets — they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts — not a working demo, just the important bits.
+In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
