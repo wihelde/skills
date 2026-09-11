@@ -1,0 +1,6 @@
+interface:
+  display_name: "Update LLM wiki"
+  short_description: "Integrate new knowledge into a Markdown wiki"
+# Discovery enables plain-language requests; SKILL.md requires an explicit update request.
+policy:
+  allow_implicit_invocation: true
