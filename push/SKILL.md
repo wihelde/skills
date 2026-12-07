@@ -18,6 +18,8 @@ description:
 - Push current branch changes to `origin` safely.
 - Create an MR if none exists for the branch, otherwise update the existing MR.
 - Keep branch history clean when remote has moved.
+- Write merge request titles and descriptions in English unless the user
+  explicitly requests another language.
 
 ## Related Skills
 

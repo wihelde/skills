@@ -14,6 +14,8 @@ description:
   context.
 - Follow common git conventions (type prefix, short subject, wrapped body).
 - Include both summary and rationale in the body.
+- Write commit subjects and bodies in English unless the user explicitly
+  requests another language.
 
 ## Inputs
 
